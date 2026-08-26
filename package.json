@@ -1,0 +1,26 @@
+{
+  "name": "nayan-patola-art",
+  "version": "1.0.0",
+  "description": "Nayan Patola Art - Premium E-Commerce Website & Local Database System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "patola",
+    "ecommerce",
+    "saree",
+    "nayan-patola-art",
+    "express",
+    "sqlite"
+  ],
+  "author": "Nayan Patola Art",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.9.7",
+    "nodemailer": "^9.0.3"
+  }
+}

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin & Database Control Panel - NAYAN PATOLA ART</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin_style.css">
+  <style>
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .db-badge.online {
+      background: rgba(16, 185, 129, 0.15);
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    .raw-db-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      max-height: 450px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Panel -->
+  <div class="admin-container">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="images/nayan_patola_logo.png" alt="NAYAN PATOLA ART MALOD Logo" style="width:46px; height:46px; border-radius:50%; border:2px solid var(--gold); background:#FFF; object-fit:cover;">
+        <div>
+          <h2>NAYAN PATOLA ART</h2>
+          <span>Database & Admin Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="switchTab('dashboard', this)">
+          <i class="fas fa-chart-line"></i> Dashboard Overview
+        </button>
+        <button class="nav-item" onclick="switchTab('orders', this)">
+          <i class="fas fa-shopping-bag"></i> Customer Orders
+        </button>
+        <button class="nav-item" onclick="switchTab('users', this)">
+          <i class="fas fa-users"></i> Registered Users
+        </button>
+        <button class="nav-item" onclick="switchTab('reviews', this)">
+          <i class="fas fa-comments"></i> Customer Reviews
+        </button>
+        <button class="nav-item" onclick="switchTab('products', this)">
+          <i class="fas fa-box-open"></i> Products Catalog
+        </button>
+        <button class="nav-item" onclick="switchTab('dbinspector', this)">
+          <i class="fas fa-database"></i> Live Database Inspector
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html"><i class="fas fa-store"></i> Back to Store Front</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="top-header">
+        <div>
+          <h1>NAYAN PATOLA ART - Admin Control</h1>
+          <p style="font-size:0.85rem; color:#64748B; margin-top:2px;">Localhost Database Connectivity & Management Portal</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button onclick="syncDatabase()" style="background:#2563EB; color:white; border:none; padding:8px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;" title="Sync SQLite data into phpMyAdmin MySQL database">
+            <i class="fas fa-sync-alt"></i> Sync to phpMyAdmin
+          </button>
+          <div class="server-status" id="serverStatusBadge">
+            <i class="fas fa-circle-notch fa-spin"></i> Checking DB Link...
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Overview Tab -->
+      <section id="tab-dashboard" class="tab-pane active">
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(212, 175, 55, 0.1); color: #D4AF37;">
+              <i class="fas fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+              <span class="stat-label">Total Revenue</span>
+              <h2 class="stat-value" id="statRevenue">₹0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(122, 0, 30, 0.1); color: #7A001E;">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div>
+              <span class="stat-label">Total Orders</span>
+              <h2 class="stat-value" id="statOrders">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10B981;">
+              <i class="fas fa-comments"></i>
+            </div>
+            <div>
+              <span class="stat-label">Customer Reviews</span>
+              <h2 class="stat-value" id="statReviews">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(30, 64, 175, 0.1); color: #1E40AF;">
+              <i class="fas fa-users"></i>
+            </div>
+            <div>
+              <span class="stat-label">Registered Customers</span>
+              <h2 class="stat-value" id="statUsers">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Actions Panel -->
+        <div class="recent-activity-panel" style="margin-top: 30px;">
+          <h3><i class="fas fa-server"></i> Local Database Engine</h3>
+          <p style="color:#64748B; font-size:0.9rem; margin-top:5px; margin-bottom:20px;" id="dbEngineDescText">
+            Connected to <strong>phpMyAdmin (MySQL) Database ("the_patola_art")</strong>. All user logins, catalog products, customer ratings & orders are stored directly in your localhost MySQL database.
+          </p>
+          <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <button class="action-quick-btn" onclick="switchTab('orders', document.querySelectorAll('.nav-item')[1])">
+              <i class="fas fa-clipboard-list"></i> Manage Orders
+            </button>
+            <button class="action-quick-btn" onclick="switchTab('reviews', document.querySelectorAll('.nav-item')[3])">
+              <i class="fas fa-star"></i> View 5-Star Reviews
+            </button>
+            <button class="action-quick-btn" onclick="switchTab('dbinspector', document.querySelectorAll('.nav-item')[4])">
+              <i class="fas fa-database"></i> Open Raw Database Inspector
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Orders Tab -->
+      <section id="tab-orders" class="tab-pane">
+        <div class="panel-header">
+          <h3>Customer Orders Logged in Database</h3>
+          <button class="btn-refresh" onclick="fetchOrders()"><i class="fas fa-sync"></i> Reload Table</button>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Info</th>
+                <th>Items Placed</th>
+                <th>Total Price</th>
+                <th>Payment Mode</th>
+                <th>Address</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="9" style="text-align:center;">Loading orders table...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Customer Reviews Tab -->
+      <section id="tab-reviews" class="tab-pane">
+        <div class="panel-header">
+          <h3>Customer Ratings & Reviews Database</h3>
+          <button class="btn-refresh" onclick="fetchReviews()"><i class="fas fa-sync"></i> Reload Table</button>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Saree Product ID</th>
+                <th>Customer Name</th>
+                <th>Rating (5-Star)</th>
+                <th>Comment Text</th>
+                <th>Date Submitted</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reviewsTableBody">
+              <tr><td colspan="7" style="text-align:center;">Loading customer ratings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Registered Users Tab -->
+      <section id="tab-users" class="tab-pane">
+        <div class="panel-header">
+          <h3>Registered Customer Users Directory</h3>
+          <button class="btn-refresh" onclick="fetchUsers()"><i class="fas fa-sync"></i> Reload Directory</button>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table" style="max-width: 900px;">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Customer Name</th>
+                <th>Mobile Number</th>
+                <th>Registration Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="5" style="text-align:center;">Loading user directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Products Catalog Tab -->
+      <section id="tab-products" class="tab-pane">
+        <div class="panel-header">
+          <h3><i class="fas fa-box-open"></i> Patola Sarees Product Catalog (phpMyAdmin)</h3>
+          <div style="display:flex; gap:10px;">
+            <button onclick="openAddProductModal()" style="background:#7A001E; color:white; border:none; padding:8px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; cursor:pointer;">
+              <i class="fas fa-plus"></i> Add New Product
+            </button>
+            <button class="btn-refresh" onclick="fetchProducts()"><i class="fas fa-sync"></i> Reload Catalog</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Product ID</th>
+                <th>Saree Name</th>
+                <th>Category</th>
+                <th>Price (INR)</th>
+                <th>Discount</th>
+                <th>Tag</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <tr><td colspan="8" style="text-align:center;">Loading product catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Live Raw Database Inspector Tab -->
+      <section id="tab-dbinspector" class="tab-pane">
+        <div class="panel-header">
+          <h3><i class="fas fa-database"></i> Live Database Raw Data Inspector</h3>
+          <button class="btn-refresh" onclick="fetchRawDatabase()"><i class="fas fa-sync"></i> Refresh Data</button>
+        </div>
+        <p style="color:#64748B; font-size:0.9rem; margin-bottom:15px;">
+          Direct inspection of SQLite database file (<strong>nayan_patola_art.db</strong>) tables: <code>users</code>, <code>orders</code>, <code>reviews</code>, <code>products</code>.
+        </p>
+
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+          <button class="action-quick-btn" onclick="showDbTable('orders')">Orders Table</button>
+          <button class="action-quick-btn" onclick="showDbTable('users')">Users Table</button>
+          <button class="action-quick-btn" onclick="showDbTable('reviews')">Reviews Table</button>
+          <button class="action-quick-btn" onclick="showDbTable('products')">Products Table</button>
+        </div>
+
+        <div class="raw-db-box" id="rawDbContent">
+          Loading raw database data from localhost...
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="addProductModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:99999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:30px; border-radius:16px; width:90%; max-width:550px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-size:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
+        <h3 style="color:#7A001E; margin:0;"><i class="fas fa-plus-circle"></i> Add Product to phpMyAdmin DB</h3>
+        <button onclick="closeAddProductModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#64748B;">&times;</button>
+      </div>
+      <form id="addProductForm" onsubmit="handleAddProduct(event)">
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Product ID * (e.g. patola-11)</label>
+          <input type="text" id="prodId" required placeholder="patola-11" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Product Name *</label>
+          <input type="text" id="prodName" required placeholder="Royal Magenta Double Ikat Silk Saree" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <div style="flex:1;">
+            <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Category *</label>
+            <select id="prodCategory" required style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+              <option value="Double Ikat">Double Ikat</option>
+              <option value="Single Ikat">Single Ikat</option>
+              <option value="Silk Sarees">Silk Sarees</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Price (₹) *</label>
+            <input type="number" id="prodPrice" required placeholder="35000" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <div style="flex:1;">
+            <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Original Price (₹)</label>
+            <input type="number" id="prodOriginalPrice" placeholder="42000" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+          </div>
+          <div style="flex:1;">
+            <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Tag (e.g. Best Seller)</label>
+            <input type="text" id="prodTag" placeholder="Best Seller" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Image Path (e.g. images/patola_1.png)</label>
+          <input type="text" id="prodImage" value="images/patola_1.png" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+        </div>
+        <div style="margin-bottom:20px;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Description</label>
+          <textarea id="prodDesc" rows="3" placeholder="Handwoven authentic Patola saree..." style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" onclick="closeAddProductModal()" style="padding:10px 20px; border:1px solid #CBD5E1; background:#F1F5F9; border-radius:8px; cursor:pointer;">Cancel</button>
+          <button type="submit" style="padding:10px 20px; background:#7A001E; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;"><i class="fas fa-save"></i> Save Product to phpMyAdmin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript logic -->
+  <script src="admin.js"></script>
+</body>
+</html>
